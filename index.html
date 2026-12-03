@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#05070f" />
+<title>胶带剥离力单位换算 · Peel Force Converter</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#05070f;
+    --glow-a:rgba(62,166,255,.20);
+    --glow-b:rgba(255,77,103,.18);
+    --glow-c:rgba(62,166,255,.10);
+    --grid:rgba(255,255,255,.028);
+    --panel-a:rgba(19,29,50,.86);
+    --panel-b:rgba(9,14,26,.92);
+    --hairline:rgba(255,255,255,.03);
+    --board-shadow:0 30px 70px -40px rgba(0,0,0,.9);
+    --txt:#e7eeff;
+    --dim:#8ea3c8;
+    --dim-2:#7086a8;
+    --line:rgba(116,164,255,.20);
+    --line-strong:rgba(131,180,255,.38);
+    --inner:rgba(255,255,255,.045);
+    --cell-bg:rgba(255,255,255,.035);
+    --red:#ff4d67;
+    --blue:#3ea6ff;
+    --red-soft:rgba(255,77,103,.12);
+    --blue-soft:rgba(62,166,255,.11);
+    --red-line:rgba(255,120,140,.28);
+    --out-glow:rgba(62,166,255,.45);
+    --h1-grad:linear-gradient(100deg,#ffffff 12%,#8fc4ff 55%,#ff98a8 92%);
+    --opt-bg:#0a1120;
+    --opt-txt:#e7eeff;
+    --arrow:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238ea3c8' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  [data-theme="light"]{
+    color-scheme:light;
+    --bg:#eef2f9;
+    --glow-a:rgba(31,122,224,.13);
+    --glow-b:rgba(217,45,74,.09);
+    --glow-c:rgba(31,122,224,.06);
+    --grid:rgba(20,45,90,.055);
+    --panel-a:rgba(255,255,255,.97);
+    --panel-b:rgba(244,249,255,.98);
+    --hairline:rgba(20,45,90,.05);
+    --board-shadow:0 22px 52px -38px rgba(18,42,80,.55);
+    --txt:#101722;
+    --dim:#4f6076;
+    --dim-2:#6d7e95;
+    --line:rgba(18,42,84,.20);
+    --line-strong:rgba(31,122,224,.45);
+    --inner:rgba(23,55,110,.055);
+    --cell-bg:#ffffff;
+    --red:#d92d4a;
+    --blue:#1f7ae0;
+    --red-soft:rgba(217,45,74,.075);
+    --blue-soft:rgba(31,122,224,.075);
+    --red-line:rgba(217,45,74,.26);
+    --out-glow:rgba(31,122,224,.18);
+    --h1-grad:linear-gradient(100deg,#0b1220 2%,#1b62b8 46%,#c22a44 100%);
+    --opt-bg:#ffffff;
+    --opt-txt:#101722;
+    --arrow:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234f6076' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    color:var(--txt);
+    font-family:var(--sans);
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 6% -12%, var(--glow-a), transparent 62%),
+      radial-gradient(820px 480px at 98% -4%, var(--glow-b), transparent 60%),
+      radial-gradient(700px 700px at 50% 120%, var(--glow-c), transparent 65%),
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 42px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 42px);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s,color .3s;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 18px 72px;}
+
+  /* ---------- 头部 ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    color:var(--dim);text-transform:uppercase;
+  }
+  .tag i{width:7px;height:7px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 10px var(--red);animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .tbtn{
+    display:inline-flex;align-items:center;gap:7px;
+    font:inherit;font-size:12px;color:var(--dim);
+    background:var(--inner);border:1px solid var(--line);border-radius:999px;
+    padding:7px 12px;cursor:pointer;transition:.18s;white-space:nowrap;
+  }
+  .tbtn:hover{color:var(--txt);border-color:var(--line-strong);}
+  .tbtn .ic{width:14px;height:14px;display:block;flex:none;}
+
+  h1{
+    margin:14px 0 10px;font-size:clamp(25px,4.2vw,36px);line-height:1.18;
+    letter-spacing:-.01em;
+    background:var(--h1-grad);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{margin:0;max-width:68ch;font-size:14px;line-height:1.7;color:var(--dim);}
+  .lede b{color:var(--txt);font-weight:600;}
+
+  /* ---------- 面板 ---------- */
+  .board{
+    position:relative;margin-top:24px;
+    background:linear-gradient(160deg,var(--panel-a),var(--panel-b));
+    border:1px solid var(--line);
+    border-radius:18px;padding:26px 22px;
+    box-shadow:0 0 0 1px var(--hairline) inset, var(--board-shadow);
+    display:grid;gap:14px;
+    grid-template-columns:1.02fr 1.34fr 62px 1.34fr 1.34fr;
+    grid-template-areas:"ln lu sw rn ru";
+    align-items:end;
+    transition:background .3s,border-color .3s;
+  }
+  .board::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:18px 18px 0 0;
+    background:linear-gradient(90deg,var(--blue),#8b6bff 45%,var(--red));
+    opacity:.9;
+  }
+
+  .fld{display:flex;flex-direction:column;min-width:0;}
+  .cap{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-size:11.5px;letter-spacing:.1em;color:var(--dim-2);margin-bottom:8px;font-weight:600;
+  }
+  .cap .mini{
+    display:inline-flex;align-items:center;gap:4px;
+    font-family:var(--sans);font-size:11px;letter-spacing:0;font-weight:500;
+    color:var(--dim);background:transparent;
+    border:1px solid var(--line);border-radius:6px;
+    padding:2px 7px;cursor:pointer;transition:.16s;
+  }
+  .cap .mini:hover{color:var(--blue);border-color:var(--blue);}
+  .cap .mini[hidden]{display:none;}
+  .fld.num{grid-area:ln;}
+  .fld.num-out{grid-area:rn;}
+  .fld.unit-in{grid-area:lu;}
+  .fld.unit-out{grid-area:ru;}
+
+  .numbox{
+    display:flex;align-items:center;min-height:66px;
+    background:var(--inner);
+    border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;
+    transition:border-color .18s,box-shadow .18s,background .3s;
+  }
+  .numbox:focus-within{
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px var(--blue-soft),0 0 22px -8px var(--out-glow);
+  }
+  input#val{
+    width:100%;min-width:0;font-family:var(--mono);font-size:26px;font-weight:600;
+    color:var(--txt);background:transparent;border:0;outline:none;letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;padding:0;
+  }
+  input#val::placeholder{color:var(--dim-2);opacity:.55;}
+
+  .outbox{
+    display:flex;align-items:center;justify-content:flex-end;min-width:0;min-height:66px;
+    background:var(--red-soft);
+    border:1px solid var(--red-line);border-radius:12px;
+    padding:12px 14px;
+    box-shadow:0 0 26px -16px var(--red) inset;
+  }
+  .out{
+    font-family:var(--mono);font-size:clamp(24px,3.4vw,32px);font-weight:700;
+    letter-spacing:-.015em;line-height:1.15;
+    color:var(--txt);font-variant-numeric:tabular-nums;
+    text-shadow:0 0 18px var(--out-glow);
+    overflow-wrap:anywhere;text-align:right;width:100%;
+  }
+
+  /* 单位组合 */
+  .urow{display:flex;align-items:center;gap:7px;min-width:0;}
+  .ubox{
+    position:relative;flex:1 1 0;min-width:0;
+    display:flex;align-items:center;
+    background:var(--inner);
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 8px 10px 11px;
+    transition:border-color .18s,box-shadow .18s,background .3s;
+  }
+  .ubox:hover{border-color:var(--line-strong);}
+  .ubox:focus-within{border-color:var(--line-strong);box-shadow:0 0 18px -8px var(--out-glow);}
+  .ubox select{
+    flex:1;min-width:0;width:100%;
+    font-family:var(--mono);font-size:16px;font-weight:700;color:var(--txt);
+    background-color:transparent;border:0;outline:none;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    padding:2px 16px 2px 0;
+    background-image:var(--arrow);
+    background-repeat:no-repeat;background-position:right center;
+    transition:color .3s;
+  }
+  .ubox select option,
+  .ubox select optgroup{background:var(--opt-bg);color:var(--opt-txt);}
+  .ubox select optgroup{font-weight:700;}
+  .slash{
+    font-family:var(--mono);font-size:17px;font-weight:700;color:var(--dim-2);flex:none;
+    padding:0 2px;
+  }
+
+  /* 互换按钮 */
+  .swap{
+    grid-area:sw;
+    justify-self:center;align-self:end;
+    width:56px;height:56px;border-radius:50%;
+    display:grid;place-items:center;
+    cursor:pointer;
+    background:linear-gradient(140deg,var(--blue-soft),var(--red-soft));
+    border:1px solid var(--line-strong);
+    transition:box-shadow .22s,transform .22s,border-color .22s;
+    margin-bottom:2px;
+  }
+  .swap:hover{
+    border-color:var(--blue);
+    box-shadow:0 0 22px var(--blue-soft),0 0 40px var(--red-soft);
+    transform:scale(1.05);
+  }
+  .swap:active{transform:scale(.97);}
+  .swap i{font-style:normal;display:block;transition:transform .45s cubic-bezier(.4,1.4,.5,1);}
+  .swap i svg{display:block;width:24px;height:24px;}
+  .swap.spin i{transform:rotate(180deg);}
+
+  /* ---------- 基准条 ---------- */
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    font-family:var(--mono);font-size:11.5px;color:var(--dim);
+    background:var(--inner);border:1px solid var(--line);
+    border-radius:7px;padding:6px 10px;
+    font-variant-numeric:tabular-nums;
+    transition:background .3s,color .3s;
+  }
+  .chip.copy{
+    cursor:pointer;color:var(--red);border-color:var(--red-line);
+    font-family:var(--sans);font-size:12px;
+  }
+  .chip.copy:hover{background:var(--red-soft);}
+
+  /* ---------- 等效面板 ---------- */
+  .sec{margin-top:38px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;}
+  h2{margin:0;font-size:16px;letter-spacing:.01em;font-weight:650;color:var(--txt);}
+  h2::before{
+    content:"";display:inline-block;width:3px;height:13px;margin-right:8px;
+    background:linear-gradient(180deg,var(--blue),var(--red));vertical-align:-2px;border-radius:2px;
+  }
+  .sec-head .tip{font-size:12px;color:var(--dim-2);}
+
+  .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;}
+  .cell{
+    display:flex;flex-direction:column;gap:6px;text-align:left;
+    font:inherit;cursor:pointer;color:var(--txt);
+    background:var(--cell-bg);
+    border:1px solid var(--line);
+    border-radius:11px;padding:12px 12px 11px;
+    transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
+  }
+  .cell:hover{
+    transform:translateY(-2px);border-color:var(--line-strong);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.6),0 0 22px -12px var(--blue);
+  }
+  .cell .u{
+    font-family:var(--mono);font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.02em;
+  }
+  .cell .v{
+    font-family:var(--mono);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.3;color:var(--txt);
+  }
+  .cell.is-out{
+    border-color:var(--red-line);
+    background:var(--red-soft);
+    box-shadow:0 0 26px -16px var(--red);
+  }
+  .cell.is-out .u{color:var(--red);}
+  .cell.is-in{
+    border-color:var(--blue);
+    background:var(--blue-soft);
+  }
+  .cell.is-in .u{color:var(--blue);}
+  .legend{margin-top:12px;font-size:11.5px;color:var(--dim-2);display:flex;gap:16px;flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend em{width:9px;height:9px;border-radius:3px;display:inline-block;font-style:normal;}
+  .legend em.li{background:var(--blue);}
+  .legend em.lo{background:var(--red);}
+
+  /* ---------- 说明 ---------- */
+  .notes{
+    margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:12.5px;line-height:1.9;color:var(--dim);
+  }
+  .notes strong{color:var(--txt);font-weight:600;}
+  .notes ul{margin:6px 0 0;padding-left:16px;}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:980px){
+    .board{
+      grid-template-columns:1fr 1fr;
+      grid-template-areas:"ln lu" "sw sw" "rn ru";
+      padding:22px 16px;gap:16px 12px;
+    }
+    .swap{justify-self:center;width:50px;height:50px;margin:2px 0;}
+  }
+  @media (max-width:620px){
+    .board{grid-template-columns:1fr;grid-template-areas:"ln" "lu" "sw" "rn" "ru";}
+    .swap{justify-self:center;}
+    .out{text-align:left;}
+    .outbox{justify-content:flex-start;}
+    .cells{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+    .topbar{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="topbar">
+      <span class="tag"><i></i>Adhesion Test · Peel Force</span>
+      <button class="tbtn" id="theme" type="button" aria-label="切换深浅色">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke-linejoin="round"/></svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke-linecap="round"/></svg>
+        <span id="themeLabel">浅色模式</span>
+      </button>
+    </div>
+    <h1>胶带剥离力单位换算</h1>
+    <p class="lede">
+      力单位与长度单位自由组合，任意数值双向互换；默认输出 <b id="defLabel">gf/25mm</b>，可在「输出单位」处更改并设为默认。
+      换算基准：1 kgf = 9.80665 N，1 in = 25.4 mm。
+    </p>
+  </header>
+
+  <section class="board" aria-label="剥离力换算器">
+    <div class="fld num">
+      <span class="cap">输入数值</span>
+      <div class="numbox">
+        <input id="val" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" placeholder="0" />
+      </div>
+    </div>
+
+    <div class="fld unit-in">
+      <span class="cap">输入单位</span>
+      <div class="urow">
+        <div class="ubox"><select id="fa" aria-label="输入力单位"></select></div>
+        <span class="slash">/</span>
+        <div class="ubox"><select id="lb" aria-label="输入长度单位"></select></div>
+      </div>
+    </div>
+
+    <button class="swap" id="swap" type="button" title="互换两侧数值与单位" aria-label="互换两侧数值与单位">
+      <i>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 8h12" stroke="var(--blue)" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M13 4.9 16.3 8 13 11.1" stroke="var(--blue)" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M20 16h-12" stroke="var(--red)" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M11 12.9 7.7 16 11 19.1" stroke="var(--red)" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+      </i>
+    </button>
+
+    <div class="fld num-out">
+      <span class="cap">输出数值</span>
+      <div class="outbox"><span class="out" id="out" aria-live="polite">—</span></div>
+    </div>
+
+    <div class="fld unit-out">
+      <span class="cap">
+        <span>输出单位</span>
+        <span>
+          <button class="mini" id="setDefault" type="button" title="把当前输出单位设为下次打开的默认值">☆ 设为默认</button>
+          <button class="mini" id="resetDefault" type="button" hidden>恢复</button>
+        </span>
+      </span>
+      <div class="urow">
+        <div class="ubox"><select id="ta" aria-label="输出力单位"></select></div>
+        <span class="slash">/</span>
+        <div class="ubox"><select id="tb" aria-label="输出长度单位"></select></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span class="chip" id="chipIn">1 N/25mm = 40 N/m</span>
+    <span class="chip" id="chipOut">1 gf/25mm = 0.392266 N/m</span>
+    <button class="chip copy" id="copy" type="button">复制换算结果</button>
+  </div>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>常见组合等效值</h2>
+      <span class="tip">点击任意一格，将其设为输出单位</span>
+    </div>
+    <div class="cells" id="cells"></div>
+    <div class="legend">
+      <span><em class="li"></em>当前输入单位</span>
+      <span><em class="lo"></em>当前输出单位</span>
+    </div>
+  </section>
+
+  <div class="notes">
+    <strong>说明</strong>
+    <ul>
+      <li>所有单位先折算为 N/m（力／宽度）再折算到目标单位，因此任意组合均可双向精确互换。</li>
+      <li>长度选项中的 10mm / 20mm / 25mm 表示以该宽度为分母（等于 0.010 / 0.020 / 0.025 m），用于常规剥离强度表述。</li>
+      <li>单位为 g/in 时按克力计，与 gf/in 数值相同；若指的是质量克，需再乘重力加速度。</li>
+      <li>默认输出单位保存在本机浏览器中，点「恢复」可回到 gf/25mm；1 ozf = 1/16 lbf，1 lbf = 4.4482216152605 N。</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KGF = 9.80665;
+  var GF  = KGF / 1000;
+  var LBF = 4.4482216152605;
+
+  var FORCE = [
+    { s: "N",   f: 1 },
+    { s: "kN",  f: 1000 },
+    { s: "cN",  f: 1e-2 },
+    { s: "mN",  f: 1e-3 },
+    { s: "kgf", f: KGF },
+    { s: "gf",  f: GF },
+    { s: "g",   f: GF },
+    { s: "lbf", f: LBF },
+    { s: "ozf", f: LBF / 16 }
+  ];
+
+  var LEN = [
+    { s: "m",    l: 1,      g: "长度单位" },
+    { s: "dm",   l: 0.1,    g: "长度单位" },
+    { s: "cm",   l: 0.01,   g: "长度单位" },
+    { s: "mm",   l: 1e-3,   g: "长度单位" },
+    { s: "in",   l: 0.0254, g: "长度单位" },
+    { s: "10mm", l: 0.010,  g: "测试宽度" },
+    { s: "20mm", l: 0.020,  g: "测试宽度" },
+    { s: "25mm", l: 0.025,  g: "测试宽度" }
+  ];
+
+  var DEFAULTS = { fa: 0, lb: 7, ta: 5, tb: 7 };  /* N/25mm → gf/25mm */
+
+  var valEl  = document.getElementById("val");
+  var faEl   = document.getElementById("fa");
+  var lbEl   = document.getElementById("lb");
+  var taEl   = document.getElementById("ta");
+  var tbEl   = document.getElementById("tb");
+  var outEl  = document.getElementById("out");
+  var chipIn = document.getElementById("chipIn");
+  var chipOut= document.getElementById("chipOut");
+  var cellsEl= document.getElementById("cells");
+  var copyEl = document.getElementById("copy");
+  var swapEl = document.getElementById("swap");
+  var defLabel = document.getElementById("defLabel");
+  var setDefEl = document.getElementById("setDefault");
+  var resetDefEl = document.getElementById("resetDefault");
+  var themeEl = document.getElementById("theme");
+  var themeLabel = document.getElementById("themeLabel");
+
+  /* ---------- 深浅色 ---------- */
+  function readTheme() {
+    var t = null;
+    try { t = localStorage.getItem("peelTheme"); } catch (e) {}
+    var q = /[?&]theme=(light|dark)/.exec(location.search);
+    if (q) t = q[1];
+    return t === "light" ? "light" : "dark";
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeLabel.textContent = (t === "dark") ? "浅色模式" : "深色模式";
+    themeEl.querySelector(".ic-moon").style.display = (t === "dark") ? "block" : "none";
+    themeEl.querySelector(".ic-sun").style.display = (t === "light") ? "block" : "none";
+  }
+  applyTheme(readTheme());
+  themeEl.addEventListener("click", function () {
+    var next = (document.documentElement.getAttribute("data-theme") === "light") ? "dark" : "light";
+    try { localStorage.setItem("peelTheme", next); } catch (e) {}
+    applyTheme(next);
+  });
+
+  /* ---------- 构建下拉 ---------- */
+  FORCE.forEach(function (u, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = u.s;
+    faEl.appendChild(o);
+    taEl.appendChild(o.cloneNode(true));
+  });
+
+  function lenOptions(el) {
+    var groups = {};
+    LEN.forEach(function (u, i) {
+      if (!groups[u.g]) {
+        var og = document.createElement("optgroup");
+        og.label = u.g;
+        el.appendChild(og);
+        groups[u.g] = og;
+      }
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = u.s;
+      groups[u.g].appendChild(o);
+    });
+  }
+  lenOptions(lbEl);
+  lenOptions(tbEl);
+
+  /* 默认输出单位（本地保存） */
+  var DEF_KEY = "peelDefaultOut";
+  function loadDefault() {
+    try {
+      var d = JSON.parse(localStorage.getItem(DEF_KEY) || "null");
+      if (d && FORCE[d.fa] && LEN[d.lb]) return { fa: +d.fa, lb: +d.lb };
+    } catch (e) {}
+    return null;
+  }
+  function saveDefault(fa, lb) {
+    try { localStorage.setItem(DEF_KEY, JSON.stringify({ fa: fa, lb: lb })); } catch (e) {}
+  }
+  function clearDefault() {
+    try { localStorage.removeItem(DEF_KEY); } catch (e) {}
+  }
+
+  var outDefault = loadDefault();
+
+  faEl.value = String(DEFAULTS.fa);
+  lbEl.value = String(DEFAULTS.lb);
+  taEl.value = String(outDefault ? outDefault.fa : DEFAULTS.ta);
+  tbEl.value = String(outDefault ? outDefault.lb : DEFAULTS.tb);
+
+  function fmt(v) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    if (v === 0) return "0";
+    var a = Math.abs(v);
+    if (a < 1e-4 || a >= 1e12) return v.toExponential(4).replace("e+", "e");
+    var p = Number(v.toPrecision(6));
+    return p.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  }
+  function plain(v) { return String(Number(v.toPrecision(6))); }
+  function readVal() {
+    var raw = String(valEl.value).trim().replace(/[,，\s]/g, "");
+    if (!raw) return null;
+    var n = Number(raw);
+    return isFinite(n) ? n : null;
+  }
+  function factor(fi, li) { return FORCE[fi].f / LEN[li].l; }
+  function label(fi, li) { return FORCE[fi].s + "/" + LEN[li].s; }
+
+  var PRESETS = [
+    [0, 0], [0, 3], [0, 2], [0, 5], [0, 6], [0, 7], [0, 4], [1, 0],
+    [2, 2], [2, 7], [3, 3], [4, 2], [4, 7], [5, 3], [5, 2], [5, 7],
+    [5, 4], [6, 4], [7, 4], [8, 4]
+  ];
+
+  var cells = PRESETS.map(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cell";
+    b.setAttribute("data-fa", String(p[0]));
+    b.setAttribute("data-lb", String(p[1]));
+    b.innerHTML = '<span class="u">' + label(p[0], p[1]) +
+                  '</span><span class="v">—</span>';
+    cellsEl.appendChild(b);
+    return b;
+  });
+
+  function syncDefaultUI() {
+    var d = loadDefault();
+    defLabel.textContent = d ? label(d.fa, d.lb) : label(DEFAULTS.ta, DEFAULTS.tb);
+    resetDefEl.hidden = !d;
+  }
+  syncDefaultUI();
+
+  function render() {
+    var fi = +faEl.value, li = +lbEl.value;
+    var fo = +taEl.value, lo = +tbEl.value;
+    var n = readVal();
+    var base = (n === null) ? null : n * factor(fi, li);
+    var outVal = (base === null) ? null : base / factor(fo, lo);
+
+    outEl.textContent = (outVal === null) ? "—" : fmt(outVal);
+    chipIn.textContent  = "1 " + label(fi, li) + " = " + fmt(factor(fi, li)) + " N/m";
+    chipOut.textContent = "1 " + label(fo, lo) + " = " + fmt(factor(fo, lo)) + " N/m";
+
+    cells.forEach(function (b, idx) {
+      var p = PRESETS[idx];
+      b.querySelector(".v").textContent =
+        (base === null) ? "—" : fmt(base / factor(p[0], p[1]));
+      b.classList.toggle("is-in", p[0] === fi && p[1] === li);
+      b.classList.toggle("is-out", p[0] === fo && p[1] === lo);
+    });
+  }
+
+  valEl.addEventListener("input", render);
+  [faEl, lbEl, taEl, tbEl].forEach(function (el) {
+    el.addEventListener("change", render);
+  });
+
+  cellsEl.addEventListener("click", function (e) {
+    var cell = e.target.closest(".cell");
+    if (!cell) return;
+    taEl.value = cell.getAttribute("data-fa");
+    tbEl.value = cell.getAttribute("data-lb");
+    render();
+  });
+
+  /* 互换 */
+  swapEl.addEventListener("click", function () {
+    var n = readVal();
+    if (n !== null) {
+      var fi = +faEl.value, li = +lbEl.value;
+      var fo = +taEl.value, lo = +tbEl.value;
+      valEl.value = plain(n * factor(fi, li) / factor(fo, lo));
+      faEl.value = String(fo);
+      lbEl.value = String(lo);
+      taEl.value = String(fi);
+      tbEl.value = String(li);
+    } else {
+      var a = faEl.value, b = lbEl.value;
+      faEl.value = taEl.value; lbEl.value = tbEl.value;
+      taEl.value = a; tbEl.value = b;
+    }
+    swapEl.classList.add("spin");
+    setTimeout(function () { swapEl.classList.remove("spin"); }, 480);
+    render();
+  });
+
+  /* 默认输出单位 */
+  setDefEl.addEventListener("click", function () {
+    saveDefault(+taEl.value, +tbEl.value);
+    syncDefaultUI();
+    var old = setDefEl.textContent;
+    setDefEl.textContent = "★ 已保存";
+    setTimeout(function () { setDefEl.textContent = old; }, 1400);
+  });
+  resetDefEl.addEventListener("click", function () {
+    clearDefault();
+    taEl.value = String(DEFAULTS.ta);
+    tbEl.value = String(DEFAULTS.tb);
+    syncDefaultUI();
+    render();
+  });
+
+  /* 复制 */
+  function fallbackCopy(text) {
+    var t = document.createElement("textarea");
+    t.value = text;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand("copy"); } catch (err) {}
+    document.body.removeChild(t);
+  }
+
+  copyEl.addEventListener("click", function () {
+    var text = (String(valEl.value).trim() || "0") + " " +
+               label(+faEl.value, +lbEl.value) + " = " +
+               outEl.textContent + " " + label(+taEl.value, +tbEl.value);
+    var done = function () {
+      copyEl.textContent = "已复制 ✓";
+      setTimeout(function () { copyEl.textContent = "复制换算结果"; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        fallbackCopy(text); done();
+      });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
